@@ -10,7 +10,7 @@
   "cancel_open_orders_on_exit": true,
   "timeframe": "1h",
   "trailing_stop": false,
-  "use_custom_stoploss": true,
+  "use_custom_stoploss": false,
   "unfilledtimeout": {
     "entry": 10,
     "exit": 30

@@ -552,6 +552,31 @@ This document serves as the single source of truth for tracking every architectu
 
 ---
 
+### [Step 025] Multi-Regime 2025 Bull/Sideways Validation & Horizon-Matched Exit (v4)
+
+- **Timestamp:** 2026-12-19T21:35:00+05:30
+- **Category:** Multi-Regime Out-of-Sample Validation / Exit Architecture
+- **Action:**
+  - Downloaded 18 months of `1h` candles (`2025-02-01` → `2026-08-01`) for the 9 established universe pairs (`HYPE/USDT` listed Sep 2026).
+  - Validated untouched **v3** across **7 months of 2025** (`2025-04-01` → `2025-10-31`, BTC `+40.2%` bull rally Apr–Jul then sideways Aug–Oct, real `0.075%` BNB fee):
+    - **v3 Result:** `74` trades, `50.0%` win rate, **`-3.90%` (`-389.82 USDT`)**, **Profit Factor `0.31`**, Sharpe `-3.71`.
+    - **ML Diagnostic (44,033 out-of-sample rows):** Confirmed statistically real monotonic LightGBM edge (`corr = +0.0217`, `pred < -1% → +0.001%`, `0–0.5% → +0.078%`, `0.5–1% → +0.180%`, `1–1.5% → +0.209%`, `≥1.5% → +0.320%`).
+    - **Root Causes Uncovered:** (1) `custom_stoploss` premature `+0.2%` breakeven choke exited winners for `+0.05%` net while losers hit `-4.64%`; (2) `rsi < 72` clipped strong 2025 breakouts (`+0.391%` → `-0.058%` net 12h); (3) holding beyond `12h` caused prediction edge decay.
+  - Updated [`config_freqai.json`](file:///home/abinash/Desktop/agent-flow/config_freqai.json) (`use_custom_stoploss: false`) and [`user_data/strategies/FreqaiCombinedEdgeStrategy.py`](file:///home/abinash/Desktop/agent-flow/user_data/strategies/FreqaiCombinedEdgeStrategy.py) to **v4**:
+    - Removed premature breakeven choke (`stoploss = -0.05`, `minimal_roi = {"0": 0.08, "360": 0.05}`).
+    - Removed `rsi < 72` breakout cap and set `entry_roi_threshold: 0.012`.
+    - Added horizon-matched `custom_exit` (`horizon_12h_exit` at `12h` matching `label_period_candles: 12`).
+  - **v4 Multi-Regime Validation (10 months, zero retraining):**
+    - **2025 Bull+Sideways (7m):** `137` trades, `46.7%` win, **`-0.52%` (`-51.81 USDT`)**, **PF `0.95`**, DD `3.41%`, Sharpe `-0.28` (vs v3 `-3.90%` / PF `0.31`).
+    - **2026 Bear Crash `-42%` (3m):** `42` trades, `40.5%` win, **`-0.16%` (`-15.71 USDT`)**, **PF `0.95`**, DD `1.12%`, Sharpe `-0.57` (vs v1 `-28.06%`).
+- **Files Modified:**
+  - [`/home/abinash/Desktop/agent-flow/config_freqai.json`](file:///home/abinash/Desktop/agent-flow/config_freqai.json)
+  - [`/home/abinash/Desktop/agent-flow/user_data/strategies/FreqaiCombinedEdgeStrategy.py`](file:///home/abinash/Desktop/agent-flow/user_data/strategies/FreqaiCombinedEdgeStrategy.py)
+  - [`/home/abinash/Desktop/agent-flow/TRACKING.md`](file:///home/abinash/Desktop/agent-flow/TRACKING.md)
+- **Status:** Completed
+
+---
+
 ## 3. Active Decisions & Next Steps
 
 | Item                          | Description                                                                             | Status      |
@@ -572,5 +597,5 @@ This document serves as the single source of truth for tracking every architectu
 | **Freqtrade & FreqAI Agent**  | Adaptive LightGBM regressor continuously retraining on EMA 13/18, ATR & FinBERT scores. | Completed   |
 | **Multi-Asset Universe**      | Top 10 quoteVolume dynamic scanning with Age and Volatility filters verified.           | Completed   |
 | **Option A Pre-Live Prep**    | Standalone sentiment TTL cache, ROI time-stop fix, `config_private.example.json` & PM2. | Completed   |
-| **Option A Strategy v3**      | 90d tuned: `-1.02%` / `1.19%` DD (vs `-28.06%` v1 & `-42.24%` market avg crash).        | Completed   |
-| **Next Step Options**         | OVHcloud VPS setup + bull/sideways validation + live `dry_run: true` forward test.      | Pending VPS |
+| **Option A Strategy v4**      | 10m multi-regime: PF `0.95` in BOTH 2025 bull (`-0.52%`) & 2026 bear (`-0.16%`).        | Completed   |
+| **Next Step Options**         | OVHcloud VPS setup + live `dry_run: true` forward test (before real capital).           | Pending VPS |

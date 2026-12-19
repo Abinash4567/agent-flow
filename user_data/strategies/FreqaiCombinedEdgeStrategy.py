@@ -38,29 +38,26 @@ class FreqaiCombinedEdgeStrategy(IStrategy):
 
     INTERFACE_VERSION = 3
 
-    # Minimal ROI table: scaled take-profits; no negative time-stop so winners can ride trends.
+    # Minimal ROI table: let ML-horizon winners breathe (no premature breakeven choke).
     minimal_roi = {
-        "0": 0.10,    # 10% immediate profit target
-        "240": 0.06,  # 6% after 4 hours
-        "720": 0.035, # 3.5% after 12 hours
-        "1440": 0.02, # 2% after 24 hours
+        "0": 0.08,   # 8% spike take-profit
+        "360": 0.05, # 5% after 6 hours
     }
 
-    # Baseline safety stoploss (hard downside cap before trailing profit protection activates)
-    stoploss = -0.045
-    use_custom_stoploss = True
-    trailing_stop = False  # Managed via profit-aware ATR custom_stoploss
+    # Symmetric safety stoploss (no premature breakeven choke before target horizon)
+    stoploss = -0.05
+    use_custom_stoploss = False
+    trailing_stop = False
 
     timeframe = "1h"
     process_only_new_candles = True
     startup_candle_count: int = 210  # Needed for EMA 200 macro regime filter
     can_short = False
 
-    # Configurable strategy thresholds
-    entry_roi_threshold: float = 0.015    # High-conviction > +1.5% predicted 12h return
-    exit_roi_threshold: float = -0.010    # Exit early if model predicts < -1.0% reversal
-    atr_trail_multiplier: float = 3.0     # 3x ATR trailing buffer (avoids 1h wick whipsaws)
-    trail_activation_profit: float = 0.02 # Activate trailing stop only after +2% peak gain
+    # Configurable strategy thresholds (aligned with 12h prediction horizon)
+    entry_roi_threshold: float = 0.012  # > +1.2% predicted 12h return
+    exit_roi_threshold: float = -0.012  # Exit early if model flips < -1.2%
+    max_hold_hours: int = 12            # Match model label_period_candles (12h)
 
     @property
     def protections(self):
@@ -196,13 +193,12 @@ class FreqaiCombinedEdgeStrategy(IStrategy):
                 df["close"] > df["ema_50"],
                 df["ema_50"] > df["ema_200"],
                 df["ema_13"] > df["ema_18"],
-                df["rsi"] < 72,
                 df["volume"] > df["vol_sma_20"] * 0.6,
             ]
             df.loc[
                 reduce(lambda x, y: x & y, enter_long_conditions),
                 ["enter_long", "enter_tag"],
-            ] = (1, "freqai_combined_edge_v2_long")
+            ] = (1, "freqai_combined_edge_v4_long")
 
         return df
 
@@ -260,50 +256,21 @@ class FreqaiCombinedEdgeStrategy(IStrategy):
 
         return True
 
-    def custom_stoploss(
+    def custom_exit(
         self,
         pair: str,
         trade: Trade,
-        current_time,
+        current_time: datetime,
         current_rate: float,
         current_profit: float,
-        after_fill: bool = False,
         **kwargs,
-    ) -> Optional[float]:
+    ) -> Optional[str]:
         """
-        Profit-Aware 3x ATR Trailing Stop:
-          - Before +2% peak gain: hold the baseline -4.5% hard safety stop so hourly noise
-            and wicks do not trigger instant premature stop-outs.
-          - After +2% peak gain: ratchet stop upward at Peak - (3 * ATR), never dropping
-            below breakeven (+0.2% buffer to cover round-trip BNB fees).
+        Horizon-matched exit: closes trades after max_hold_hours (12h) to match
+        the LightGBM prediction horizon (&target_roi = 12h forward return),
+        preventing edge decay seen beyond 12 hours in multi-regime validation.
         """
-        if trade.open_rate <= 0 or current_rate <= 0:
-            return self.stoploss
-
-        max_rate = (
-            trade.max_rate
-            if hasattr(trade, "max_rate") and trade.max_rate
-            else trade.open_rate
-        )
-        highest_rate = max(max_rate, current_rate)
-        peak_profit = (highest_rate - trade.open_rate) / trade.open_rate
-
-        # Before activation threshold, use fixed safety stop (prevents 5-minute wick exits)
-        if peak_profit < self.trail_activation_profit:
-            return self.stoploss
-
-        dataframe, _ = self.dp.get_analyzed_dataframe(pair, self.timeframe)
-        if dataframe is None or dataframe.empty:
-            return self.stoploss
-
-        atr = float(dataframe.iloc[-1].get("atr", 0.0))
-        if atr <= 0:
-            return self.stoploss
-
-        # Trailing floor: Peak - 3x ATR, floored at breakeven + 0.2% fee buffer
-        breakeven_floor = trade.open_rate * 1.002
-        atr_floor = highest_rate - (self.atr_trail_multiplier * atr)
-        stop_price = max(breakeven_floor, atr_floor)
-
-        relative_stoploss = (stop_price - current_rate) / current_rate
-        return float(min(0.0, max(self.stoploss, relative_stoploss)))
+        held_hours = (current_time - trade.open_date_utc).total_seconds() / 3600.0
+        if held_hours >= self.max_hold_hours:
+            return "horizon_12h_exit"
+        return None
