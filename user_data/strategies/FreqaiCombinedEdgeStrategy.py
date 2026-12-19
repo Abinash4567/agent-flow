@@ -10,16 +10,14 @@ Combines:
 """
 
 import logging
-import os
 import sys
+from datetime import datetime
 from functools import reduce
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Optional
 
-import numpy as np
 import talib.abstract as ta
 from pandas import DataFrame
-from technical import qtpylib
 
 from freqtrade.strategy import IStrategy, Trade
 
@@ -39,15 +37,15 @@ class FreqaiCombinedEdgeStrategy(IStrategy):
 
     INTERFACE_VERSION = 3
 
-    # Minimal ROI table: Let FreqAI predictive signals and ATR trailing stops manage exits
+    # Minimal ROI table: take scaled profits; do NOT set a negative ROI time-stop
+    # (in Freqtrade, "-1" force-closes trades at a loss after that duration).
     minimal_roi = {
-        "0": 0.08,     # 8% target
-        "120": 0.04,   # 4% after 2 hours
-        "240": 0.02,   # 2% after 4 hours
-        "480": -1,     # Exit controlled by ML & ATR trailing stop
+        "0": 0.08,   # 8% immediate profit target
+        "120": 0.04, # 4% after 2 hours
+        "240": 0.02, # 2% after 4 hours
     }
 
-    # Baseline safety stoploss (overridden by custom ATR trailing stop)
+    # Baseline safety stoploss (overridden by custom 2x ATR trailing stop)
     stoploss = -0.05
     use_custom_stoploss = True
     trailing_stop = False  # Handled dynamically via ATR custom_stoploss
@@ -57,32 +55,27 @@ class FreqaiCombinedEdgeStrategy(IStrategy):
     startup_candle_count: int = 40
     can_short = False
 
-    # Cached sentiment to avoid redundant API / HuggingFace FinBERT calls per candle
-    _sentiment_cache: Dict[str, float] = {}
+    def _is_live_or_dryrun(self) -> bool:
+        """True only in live or dry_run modes (prevents look-ahead bias in backtests)."""
+        return (
+            self.dp is not None
+            and hasattr(self.dp, "runmode")
+            and self.dp.runmode.value in ("live", "dry_run")
+        )
 
-    def fetch_finbert_sentiment(self) -> float:
+    def _refresh_live_sentiment(self, asset: str = "BTC") -> None:
         """
-        Retrieves live FinBERT sentiment score normalized to a numerical feature:
-        +1.0 (Positive), 0.0 (Neutral), -1.0 (Negative).
+        Refreshes TTL-cached macro crypto sentiment using standalone backend.sentiment
+        (no exchange auth / sys.exit side effects). Only runs in live/dry_run.
         """
-        if "global" in self._sentiment_cache:
-            return self._sentiment_cache["global"]
+        if not self._is_live_or_dryrun():
+            return
         try:
-            from backend.bot import analyze_news_sentiment, fetch_latest_news
+            from backend.sentiment import get_cached_sentiment
 
-            headlines = fetch_latest_news("BTC")
-            sentiment_str = analyze_news_sentiment(headlines)
-            if sentiment_str == "positive":
-                score = 1.0
-            elif sentiment_str == "negative":
-                score = -1.0
-            else:
-                score = 0.0
-            self._sentiment_cache["global"] = score
-            return score
+            get_cached_sentiment(asset)
         except Exception as e:
-            logger.debug(f"FinBERT news fetch fallback: {e}")
-            return 0.0
+            logger.debug(f"FinBERT sentiment refresh skipped: {e}")
 
     def feature_engineering_expand_all(
         self, dataframe: DataFrame, period: int, metadata: dict, **kwargs
@@ -90,6 +83,10 @@ class FreqaiCombinedEdgeStrategy(IStrategy):
         """
         FreqAI Feature Engineering:
         Designates indicators with '%-' prefix for automated multi-timeframe ML expansion.
+
+        Note: Live FinBERT sentiment is intentionally NOT injected as a constant column
+        across historical training candles (zero variance = ignored by LightGBM).
+        Instead, TTL-cached live sentiment gates new entries via confirm_trade_entry().
         """
         # 1. Feed our proven EMAs into the ML model
         dataframe["%-ema_13"] = ta.EMA(dataframe, timeperiod=13)
@@ -106,10 +103,6 @@ class FreqaiCombinedEdgeStrategy(IStrategy):
         dataframe["%-macd"] = macd["macd"]
         dataframe["%-macdsignal"] = macd["macdsignal"]
         dataframe["%-macdhist"] = macd["macdhist"]
-
-        # 4. Feed FinBERT NLP Sentiment Score
-        sentiment_score = self.fetch_finbert_sentiment()
-        dataframe["%-news_sentiment"] = sentiment_score
 
         return dataframe
 
@@ -139,8 +132,46 @@ class FreqaiCombinedEdgeStrategy(IStrategy):
         dataframe["ema_18"] = ta.EMA(dataframe, timeperiod=18)
         dataframe["atr"] = ta.ATR(dataframe, timeperiod=14)
 
+        # Refresh TTL-cached live macro sentiment off the order-critical path
+        self._refresh_live_sentiment("BTC")
+
         dataframe = self.freqai.start(dataframe, metadata, self)
         return dataframe
+
+    def confirm_trade_entry(
+        self,
+        pair: str,
+        order_type: str,
+        amount: float,
+        rate: float,
+        time_in_force: str,
+        current_time: datetime,
+        entry_tag: Optional[str],
+        side: str,
+        **kwargs,
+    ) -> bool:
+        """
+        Non-blocking live sentiment veto (O(1) memory lookup only).
+        Blocks new entries in live/dry_run when macro crypto news sentiment is negative.
+        """
+        if not self._is_live_or_dryrun():
+            return True
+
+        try:
+            from backend.sentiment import peek_cached_sentiment
+
+            sentiment_score = peek_cached_sentiment("BTC")
+            if sentiment_score < 0.0:
+                logger.info(
+                    "Vetoed %s entry: FinBERT macro sentiment is NEGATIVE (%+.1f).",
+                    pair,
+                    sentiment_score,
+                )
+                return False
+        except Exception as e:
+            logger.debug(f"Sentiment veto lookup skipped: {e}")
+
+        return True
 
     def populate_entry_trend(self, df: DataFrame, metadata: dict) -> DataFrame:
         """

@@ -11,6 +11,9 @@ lerna-debug.log*
 .env
 .env.local
 .env.*.local
+config_private.json
+*.private.json
+user_data/config*.json
 *.pem
 *.key
 *.cert
@@ -125,4 +128,5 @@ user_data/backtest_results/
 user_data/plot/
 user_data/hyperopts/
 user_data/notebooks/
+tradesv3*.sqlite*
 .freqtrade/

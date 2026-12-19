@@ -1,4 +1,4 @@
-.PHONY: help setup dev dev-backend dev-frontend build test lint format bot daemon backtest freqtrade-test-pairlist freqtrade-download freqtrade-trade freqtrade-backtest pm2-start pm2-stop pm2-restart pm2-status pm2-logs api clean
+.PHONY: help setup dev dev-backend dev-frontend build test lint format bot daemon backtest freqtrade-test-pairlist freqtrade-download freqtrade-trade freqtrade-backtest freqtrade-pm2-start freqtrade-pm2-logs pm2-start pm2-stop pm2-restart pm2-status pm2-logs api clean
 
 help:
 	@echo "Available commands:"
@@ -12,8 +12,10 @@ help:
 	@echo "  make backtest                - Run VectorBT historical backtest and parameter scan"
 	@echo "  make freqtrade-test-pairlist - Test dynamic VolumePairList resolution on Binance"
 	@echo "  make freqtrade-download      - Download historical candles for Top 10 pairs"
-	@echo "  make freqtrade-trade         - Launch adaptive FreqAI ML trading agent (LightGBM)"
+	@echo "  make freqtrade-trade         - Launch adaptive FreqAI ML trading agent (auto-loads config_private.json)"
 	@echo "  make freqtrade-backtest      - Run FreqAI machine learning backtest"
+	@echo "  make freqtrade-pm2-start     - Launch FreqAI agent as a PM2 background service"
+	@echo "  make freqtrade-pm2-logs      - Stream live FreqAI PM2 logs"
 	@echo "  make pm2-start          - Launch bot daemon as a background PM2 service"
 	@echo "  make pm2-stop           - Stop PM2 bot daemon"
 	@echo "  make pm2-status         - Check PM2 bot daemon status"
@@ -43,10 +45,17 @@ freqtrade-download:
 	@.venv/bin/freqtrade download-data --config config_freqai.json --pairs BTC/USDT ETH/USDT SOL/USDT XRP/USDT ZEC/USDT BNB/USDT NEAR/USDT HYPE/USDT DOGE/USDT UNI/USDT --days 45 -t 1h
 
 freqtrade-trade:
-	@.venv/bin/freqtrade trade --config config_freqai.json --strategy FreqaiCombinedEdgeStrategy --freqaimodel LightGBMRegressor
+	@PRIVATE_CFG=""; if [ -f config_private.json ]; then PRIVATE_CFG="--config config_private.json"; fi; \
+	.venv/bin/freqtrade trade --config config_freqai.json $$PRIVATE_CFG --strategy FreqaiCombinedEdgeStrategy --freqaimodel LightGBMRegressor
 
 freqtrade-backtest:
-	@.venv/bin/freqtrade backtesting --config config_freqai.json --config config_backtest.json --strategy FreqaiCombinedEdgeStrategy --freqaimodel LightGBMRegressor
+	@.venv/bin/freqtrade backtesting --config config_freqai.json --config config_backtest.json --strategy FreqaiCombinedEdgeStrategy --freqaimodel LightGBMRegressor $(if $(TIMERANGE),--timerange $(TIMERANGE),)
+
+freqtrade-pm2-start:
+	@pm2 start ecosystem.freqai.config.cjs
+
+freqtrade-pm2-logs:
+	@pm2 logs freqai-trading-bot --lines 50
 
 pm2-start:
 	@pm2 start ecosystem.config.cjs

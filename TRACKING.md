@@ -11,37 +11,40 @@ This document serves as the single source of truth for tracking every architectu
 
 ## 1. Directory & File Reference Map
 
-| Path                                                                                           | Type      | Description                                                                |
-| :--------------------------------------------------------------------------------------------- | :-------- | :------------------------------------------------------------------------- |
-| [`/`](file:///home/abinash/Desktop/agent-flow)                                                 | Directory | Repository root                                                            |
-| [`backend/`](file:///home/abinash/Desktop/agent-flow/backend)                                  | Directory | Backend service workspace (polyglot / stack-agnostic)                      |
-| [`backend/README.md`](file:///home/abinash/Desktop/agent-flow/backend/README.md)               | File      | Backend documentation and runtime initialization guides                    |
-| [`backend/requirements.txt`](file:///home/abinash/Desktop/agent-flow/backend/requirements.txt) | File      | Python dependencies (`ccxt`, `pandas`, `python-dotenv`)                    |
-| [`backend/bot.py`](file:///home/abinash/Desktop/agent-flow/backend/bot.py)                     | File      | Level 0 exchange verification & market data script                         |
-| [`bot.py`](file:///home/abinash/Desktop/agent-flow/bot.py)                                     | File      | Root entrypoint proxy for `backend/bot.py`                                 |
-| [`frontend/`](file:///home/abinash/Desktop/agent-flow/frontend)                                | Directory | Frontend client workspace (polyglot / stack-agnostic)                      |
-| [`frontend/README.md`](file:///home/abinash/Desktop/agent-flow/frontend/README.md)             | File      | Frontend documentation and framework setup guides                          |
-| [`shared/`](file:///home/abinash/Desktop/agent-flow/shared)                                    | Directory | Shared API contracts (OpenAPI/Protobuf), schemas, and utilities            |
-| [`shared/README.md`](file:///home/abinash/Desktop/agent-flow/shared/README.md)                 | File      | Guidelines for shared data contracts and types                             |
-| [`.dockerignore`](file:///home/abinash/Desktop/agent-flow/.dockerignore)                       | File      | Build context excludes for container images                                |
-| [`.editorconfig`](file:///home/abinash/Desktop/agent-flow/.editorconfig)                       | File      | Cross-IDE / cross-language formatting standards                            |
-| [`.env.example`](file:///home/abinash/Desktop/agent-flow/.env.example)                         | File      | Base environment variable declarations                                     |
-| [`.gitignore`](file:///home/abinash/Desktop/agent-flow/.gitignore)                             | File      | Polyglot ignore rules (Node, Python, Go, Rust, Java, Docker, OS, IDEs)     |
-| [`docker-compose.yml`](file:///home/abinash/Desktop/agent-flow/docker-compose.yml)             | File      | Multi-service local container orchestrator                                 |
-| [`Makefile`](file:///home/abinash/Desktop/agent-flow/Makefile)                                 | File      | Unified command runner (`setup`, `dev`, `build`, `test`, `lint`, `clean`)  |
-| [`ecosystem.config.cjs`](file:///home/abinash/Desktop/agent-flow/ecosystem.config.cjs)         | File      | PM2 process manager configuration for continuous daemon operation          |
-| [`package.json`](file:///home/abinash/Desktop/agent-flow/package.json)                         | File      | Root tooling scripts and devDependencies                                   |
-| [`.prettierrc.json`](file:///home/abinash/Desktop/agent-flow/.prettierrc.json)                 | File      | Code formatter rules (tabs, quotes, width, line endings)                   |
-| [`.prettierignore`](file:///home/abinash/Desktop/agent-flow/.prettierignore)                   | File      | Excluded directories for Prettier formatting                               |
-| [`eslint.config.mjs`](file:///home/abinash/Desktop/agent-flow/eslint.config.mjs)               | File      | ESLint 9 modern flat configuration for code quality                        |
-| [`.lintstagedrc.json`](file:///home/abinash/Desktop/agent-flow/.lintstagedrc.json)             | File      | Staged files pre-commit linter and formatter configuration                 |
-| [`.husky/pre-commit`](file:///home/abinash/Desktop/agent-flow/.husky/pre-commit)               | File      | Git pre-commit hook triggering lint-staged                                 |
-| [`.vscode/settings.json`](file:///home/abinash/Desktop/agent-flow/.vscode/settings.json)       | File      | VS Code workspace settings (format-on-save, autofix)                       |
-| [`.vscode/extensions.json`](file:///home/abinash/Desktop/agent-flow/.vscode/extensions.json)   | File      | Recommended VS Code extensions (Prettier, ESLint, EditorConfig)            |
-| [`README.md`](file:///home/abinash/Desktop/agent-flow/README.md)                               | File      | Root monorepo overview and quickstart guide                                |
-| [`TRACKING.md`](file:///home/abinash/Desktop/agent-flow/TRACKING.md)                           | File      | Detailed step-by-step execution and audit log                              |
-| [`config_freqai.json`](file:///home/abinash/Desktop/agent-flow/config_freqai.json)             | File      | Dynamic FreqAI configuration (VolumePairList, AgeFilter, VolatilityFilter) |
-| [`config_backtest.json`](file:///home/abinash/Desktop/agent-flow/config_backtest.json)         | File      | Static pairlist override configuration for multi-asset FreqAI backtests    |
+| Path                                                                                                 | Type      | Description                                                                |
+| :--------------------------------------------------------------------------------------------------- | :-------- | :------------------------------------------------------------------------- |
+| [`/`](file:///home/abinash/Desktop/agent-flow)                                                       | Directory | Repository root                                                            |
+| [`backend/`](file:///home/abinash/Desktop/agent-flow/backend)                                        | Directory | Backend service workspace (polyglot / stack-agnostic)                      |
+| [`backend/README.md`](file:///home/abinash/Desktop/agent-flow/backend/README.md)                     | File      | Backend documentation and runtime initialization guides                    |
+| [`backend/requirements.txt`](file:///home/abinash/Desktop/agent-flow/backend/requirements.txt)       | File      | Python dependencies (`ccxt`, `pandas`, `python-dotenv`)                    |
+| [`backend/bot.py`](file:///home/abinash/Desktop/agent-flow/backend/bot.py)                           | File      | Level 0 exchange verification & market data script                         |
+| [`bot.py`](file:///home/abinash/Desktop/agent-flow/bot.py)                                           | File      | Root entrypoint proxy for `backend/bot.py`                                 |
+| [`frontend/`](file:///home/abinash/Desktop/agent-flow/frontend)                                      | Directory | Frontend client workspace (polyglot / stack-agnostic)                      |
+| [`frontend/README.md`](file:///home/abinash/Desktop/agent-flow/frontend/README.md)                   | File      | Frontend documentation and framework setup guides                          |
+| [`shared/`](file:///home/abinash/Desktop/agent-flow/shared)                                          | Directory | Shared API contracts (OpenAPI/Protobuf), schemas, and utilities            |
+| [`shared/README.md`](file:///home/abinash/Desktop/agent-flow/shared/README.md)                       | File      | Guidelines for shared data contracts and types                             |
+| [`.dockerignore`](file:///home/abinash/Desktop/agent-flow/.dockerignore)                             | File      | Build context excludes for container images                                |
+| [`.editorconfig`](file:///home/abinash/Desktop/agent-flow/.editorconfig)                             | File      | Cross-IDE / cross-language formatting standards                            |
+| [`.env.example`](file:///home/abinash/Desktop/agent-flow/.env.example)                               | File      | Base environment variable declarations                                     |
+| [`.gitignore`](file:///home/abinash/Desktop/agent-flow/.gitignore)                                   | File      | Polyglot ignore rules (Node, Python, Go, Rust, Java, Docker, OS, IDEs)     |
+| [`docker-compose.yml`](file:///home/abinash/Desktop/agent-flow/docker-compose.yml)                   | File      | Multi-service local container orchestrator                                 |
+| [`Makefile`](file:///home/abinash/Desktop/agent-flow/Makefile)                                       | File      | Unified command runner (`setup`, `dev`, `build`, `test`, `lint`, `clean`)  |
+| [`ecosystem.config.cjs`](file:///home/abinash/Desktop/agent-flow/ecosystem.config.cjs)               | File      | PM2 process manager configuration for continuous daemon operation          |
+| [`package.json`](file:///home/abinash/Desktop/agent-flow/package.json)                               | File      | Root tooling scripts and devDependencies                                   |
+| [`.prettierrc.json`](file:///home/abinash/Desktop/agent-flow/.prettierrc.json)                       | File      | Code formatter rules (tabs, quotes, width, line endings)                   |
+| [`.prettierignore`](file:///home/abinash/Desktop/agent-flow/.prettierignore)                         | File      | Excluded directories for Prettier formatting                               |
+| [`eslint.config.mjs`](file:///home/abinash/Desktop/agent-flow/eslint.config.mjs)                     | File      | ESLint 9 modern flat configuration for code quality                        |
+| [`.lintstagedrc.json`](file:///home/abinash/Desktop/agent-flow/.lintstagedrc.json)                   | File      | Staged files pre-commit linter and formatter configuration                 |
+| [`.husky/pre-commit`](file:///home/abinash/Desktop/agent-flow/.husky/pre-commit)                     | File      | Git pre-commit hook triggering lint-staged                                 |
+| [`.vscode/settings.json`](file:///home/abinash/Desktop/agent-flow/.vscode/settings.json)             | File      | VS Code workspace settings (format-on-save, autofix)                       |
+| [`.vscode/extensions.json`](file:///home/abinash/Desktop/agent-flow/.vscode/extensions.json)         | File      | Recommended VS Code extensions (Prettier, ESLint, EditorConfig)            |
+| [`README.md`](file:///home/abinash/Desktop/agent-flow/README.md)                                     | File      | Root monorepo overview and quickstart guide                                |
+| [`TRACKING.md`](file:///home/abinash/Desktop/agent-flow/TRACKING.md)                                 | File      | Detailed step-by-step execution and audit log                              |
+| [`config_freqai.json`](file:///home/abinash/Desktop/agent-flow/config_freqai.json)                   | File      | Dynamic FreqAI configuration (VolumePairList, AgeFilter, VolatilityFilter) |
+| [`config_backtest.json`](file:///home/abinash/Desktop/agent-flow/config_backtest.json)               | File      | Static pairlist override configuration for multi-asset FreqAI backtests    |
+| [`config_private.example.json`](file:///home/abinash/Desktop/agent-flow/config_private.example.json) | File      | Template for gitignored live Binance keys, sizing, Telegram & FreqUI       |
+| [`backend/sentiment.py`](file:///home/abinash/Desktop/agent-flow/backend/sentiment.py)               | File      | Standalone TTL-cached FinBERT sentiment helper (zero exchange dependency)  |
+| [`ecosystem.freqai.config.cjs`](file:///home/abinash/Desktop/agent-flow/ecosystem.freqai.config.cjs) | File      | PM2 production daemon config for Freqtrade/FreqAI Option A                 |
 
 ---
 
@@ -496,23 +499,50 @@ This document serves as the single source of truth for tracking every architectu
 
 ---
 
+### [Step 023] Option A (FreqAI) Pre-Live Hardening & VPS Readiness
+
+- **Timestamp:** 2026-12-19T21:06:00+05:30
+- **Category:** Production Readiness / Security / Strategy Hardening
+- **Action:**
+  - Hardened [`.gitignore`](file:///home/abinash/Desktop/agent-flow/.gitignore) to exclude `config_private.json`, `*.private.json`, `user_data/config*.json`, and `tradesv3*.sqlite*`.
+  - Created [`config_private.example.json`](file:///home/abinash/Desktop/agent-flow/config_private.example.json) (validated against Freqtrade schema via `freqtrade show-config`) with safe defaults (`dry_run: true`, `stake_amount: 25`, disabled `telegram`, localhost-only `api_server` on `127.0.0.1:8080`).
+  - Created standalone [`backend/sentiment.py`](file:///home/abinash/Desktop/agent-flow/backend/sentiment.py) decoupled from `backend/bot.py` (avoids `sys.exit(1)` and Testnet auth side effects on VPS, adds configurable 3600s TTL cache, defaults to neutral on outage instead of synthetic headlines).
+  - Hardened [`user_data/strategies/FreqaiCombinedEdgeStrategy.py`](file:///home/abinash/Desktop/agent-flow/user_data/strategies/FreqaiCombinedEdgeStrategy.py):
+    - Removed `"480": -1` from `minimal_roi` (previously force-closed all trades after 8 hours even at a loss).
+    - Removed constant zero-variance `%-news_sentiment` column from LightGBM training features.
+    - Wired TTL-cached live sentiment refresh inside `populate_indicators()` (live/dry_run only, preventing look-ahead bias) and O(1) veto lookup in `confirm_trade_entry()` to block new entries during negative macro news.
+  - Added [`ecosystem.freqai.config.cjs`](file:///home/abinash/Desktop/agent-flow/ecosystem.freqai.config.cjs) and updated [`Makefile`](file:///home/abinash/Desktop/agent-flow/Makefile) (`freqtrade-trade` auto-loads `config_private.json`, `freqtrade-backtest` accepts optional `TIMERANGE=...`, added `freqtrade-pm2-start` and `freqtrade-pm2-logs`).
+  - Verified clean re-training & backtest (`TIMERANGE=20261108-20261115 make freqtrade-backtest`): max trade duration expanded from `0d 08:00` to `0d 21:00`, 56 trades, `-2.67%` (`-267.05 USDT`, `23.2%` win rate).
+- **Files Modified / Created:**
+  - [`/home/abinash/Desktop/agent-flow/.gitignore`](file:///home/abinash/Desktop/agent-flow/.gitignore)
+  - [`/home/abinash/Desktop/agent-flow/config_private.example.json`](file:///home/abinash/Desktop/agent-flow/config_private.example.json)
+  - [`/home/abinash/Desktop/agent-flow/backend/sentiment.py`](file:///home/abinash/Desktop/agent-flow/backend/sentiment.py)
+  - [`/home/abinash/Desktop/agent-flow/user_data/strategies/FreqaiCombinedEdgeStrategy.py`](file:///home/abinash/Desktop/agent-flow/user_data/strategies/FreqaiCombinedEdgeStrategy.py)
+  - [`/home/abinash/Desktop/agent-flow/ecosystem.freqai.config.cjs`](file:///home/abinash/Desktop/agent-flow/ecosystem.freqai.config.cjs)
+  - [`/home/abinash/Desktop/agent-flow/Makefile`](file:///home/abinash/Desktop/agent-flow/Makefile)
+  - [`/home/abinash/Desktop/agent-flow/TRACKING.md`](file:///home/abinash/Desktop/agent-flow/TRACKING.md)
+- **Status:** Completed
+
+---
+
 ## 3. Active Decisions & Next Steps
 
-| Item                          | Description                                                                             | Status        |
-| :---------------------------- | :-------------------------------------------------------------------------------------- | :------------ |
-| **Git Author Identity**       | Configured repo-local author details matching authenticated GitHub account.             | Completed     |
-| **Remote Repository Sync**    | Pushed initial commit to `origin/main` on GitHub (`Abinash4567/agent-flow`).            | Completed     |
-| **Code Quality & Tooling**    | Prettier, ESLint, Husky, lint-staged, VS Code settings configured.                      | Completed     |
-| **L0 Market Connection**      | Connected to Binance Spot Testnet via `ccxt` with dual auto-detection fallback.         | Completed     |
-| **L1 Order & Data Pipeline**  | Verified automated market buy execution (`Order #13870713`) & OHLCV DataFrame fetch.    | Completed     |
-| **L2 Quantitative Trigger**   | Upgraded to mathematically optimal EMA 13 / EMA 18 indicator pipeline.                  | Completed     |
-| **L2 NLP News Trigger**       | Integrated FinBERT sentiment analyzer & multi-source live crypto news feeds.            | Completed     |
-| **L2 Combined Edge Decision** | Verified dual-condition filter preventing counter-trend entries on divergent signals.   | Completed     |
-| **L3 Dynamic Risk Engine**    | Implemented 2x ATR dynamic trailing stop with persistent high-watermark state tracking. | Completed     |
-| **L3 Continuous Daemon**      | Built persistent daemon loop and PM2 production process configuration.                  | Completed     |
-| **L4 Monitoring Dashboard**   | Vite + React + Tailwind + Recharts dashboard updated with EMA 13/18 and ATR metrics.    | Completed     |
-| **VectorBT Backtest Engine**  | Matrix parameter optimization proved EMA 13/18 yields 269.4% return (vs 183.97%).       | Completed     |
-| **TWAP Execution Engine**     | Asynchronous thread-based order slicing with VWAP reporting verified on live testnet.   | Completed     |
-| **Freqtrade & FreqAI Agent**  | Adaptive LightGBM regressor continuously retraining on EMA 13/18, ATR & FinBERT scores. | Completed     |
-| **Multi-Asset Universe**      | Top 10 quoteVolume dynamic scanning with Age and Volatility filters verified.           | Completed     |
-| **Next Step Options**         | Live/Dry-run multi-asset paper trading OR containerized Cloud VPS deployment.           | Open for User |
+| Item                          | Description                                                                             | Status      |
+| :---------------------------- | :-------------------------------------------------------------------------------------- | :---------- |
+| **Git Author Identity**       | Configured repo-local author details matching authenticated GitHub account.             | Completed   |
+| **Remote Repository Sync**    | Pushed initial commit to `origin/main` on GitHub (`Abinash4567/agent-flow`).            | Completed   |
+| **Code Quality & Tooling**    | Prettier, ESLint, Husky, lint-staged, VS Code settings configured.                      | Completed   |
+| **L0 Market Connection**      | Connected to Binance Spot Testnet via `ccxt` with dual auto-detection fallback.         | Completed   |
+| **L1 Order & Data Pipeline**  | Verified automated market buy execution (`Order #13870713`) & OHLCV DataFrame fetch.    | Completed   |
+| **L2 Quantitative Trigger**   | Upgraded to mathematically optimal EMA 13 / EMA 18 indicator pipeline.                  | Completed   |
+| **L2 NLP News Trigger**       | Integrated FinBERT sentiment analyzer & multi-source live crypto news feeds.            | Completed   |
+| **L2 Combined Edge Decision** | Verified dual-condition filter preventing counter-trend entries on divergent signals.   | Completed   |
+| **L3 Dynamic Risk Engine**    | Implemented 2x ATR dynamic trailing stop with persistent high-watermark state tracking. | Completed   |
+| **L3 Continuous Daemon**      | Built persistent daemon loop and PM2 production process configuration.                  | Completed   |
+| **L4 Monitoring Dashboard**   | Vite + React + Tailwind + Recharts dashboard updated with EMA 13/18 and ATR metrics.    | Completed   |
+| **VectorBT Backtest Engine**  | Matrix parameter optimization proved EMA 13/18 yields 269.4% return (vs 183.97%).       | Completed   |
+| **TWAP Execution Engine**     | Asynchronous thread-based order slicing with VWAP reporting verified on live testnet.   | Completed   |
+| **Freqtrade & FreqAI Agent**  | Adaptive LightGBM regressor continuously retraining on EMA 13/18, ATR & FinBERT scores. | Completed   |
+| **Multi-Asset Universe**      | Top 10 quoteVolume dynamic scanning with Age and Volatility filters verified.           | Completed   |
+| **Option A Pre-Live Prep**    | Standalone sentiment TTL cache, ROI time-stop fix, `config_private.example.json` & PM2. | Completed   |
+| **Next Step Options**         | OVHcloud VPS provisioning, bind static IPv4, longer backtest & dry-run before live.     | Pending VPS |

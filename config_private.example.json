@@ -1,0 +1,40 @@
+{
+  "$schema": "https://schema.freqtrade.io/schema.json",
+  "dry_run": true,
+  "max_open_trades": 3,
+  "stake_amount": 25,
+  "exchange": {
+    "key": "YOUR_BINANCE_API_KEY_HERE",
+    "secret": "YOUR_BINANCE_SECRET_KEY_HERE"
+  },
+  "telegram": {
+    "enabled": false,
+    "token": "YOUR_TELEGRAM_BOT_TOKEN_HERE",
+    "chat_id": "YOUR_TELEGRAM_CHAT_ID_HERE",
+    "allow_custom_messages": true,
+    "notification_settings": {
+      "status": "on",
+      "warning": "on",
+      "startup": "on",
+      "entry": "on",
+      "entry_fill": "on",
+      "entry_cancel": "on",
+      "exit": "on",
+      "exit_fill": "on",
+      "exit_cancel": "on",
+      "protection_trigger": "on"
+    }
+  },
+  "api_server": {
+    "enabled": false,
+    "listen_ip_address": "127.0.0.1",
+    "listen_port": 8080,
+    "verbosity": "error",
+    "enable_openapi": false,
+    "jwt_secret_key": "REPLACE_WITH_RANDOM_HEX_SECRET_AT_LEAST_32_CHARS",
+    "ws_token": "REPLACE_WITH_RANDOM_WS_TOKEN_VALUE",
+    "CORS_origins": [],
+    "username": "admin",
+    "password": "REPLACE_WITH_STRONG_PASSWORD"
+  }
+}
