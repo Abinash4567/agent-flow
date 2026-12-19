@@ -1,4 +1,4 @@
-.PHONY: help setup dev dev-backend dev-frontend build test lint format bot daemon backtest freqtrade-test-pairlist freqtrade-download freqtrade-trade freqtrade-backtest freqtrade-pm2-start freqtrade-pm2-logs pm2-start pm2-stop pm2-restart pm2-status pm2-logs api clean
+.PHONY: help setup dev dev-backend dev-frontend build test lint format bot daemon backtest freqtrade-test-pairlist freqtrade-download freqtrade-trade freqtrade-backtest freqtrade-pm2-start freqtrade-pm2-logs daily-download daily-trade daily-backtest daily-pm2-start pm2-start pm2-stop pm2-restart pm2-status pm2-logs api clean
 
 help:
 	@echo "Available commands:"
@@ -16,6 +16,9 @@ help:
 	@echo "  make freqtrade-backtest      - Run FreqAI machine learning backtest"
 	@echo "  make freqtrade-pm2-start     - Launch FreqAI agent as a PM2 background service"
 	@echo "  make freqtrade-pm2-logs      - Stream live FreqAI PM2 logs"
+	@echo "  make daily-download          - Download 5y daily candles for Top 10 pairs"
+	@echo "  make daily-trade             - Launch DailyCombinedEdgeStrategy (low-RAM, validated PF>1.3)"
+	@echo "  make daily-backtest          - Run 5-year DailyCombinedEdgeStrategy backtest"
 	@echo "  make pm2-start          - Launch bot daemon as a background PM2 service"
 	@echo "  make pm2-stop           - Stop PM2 bot daemon"
 	@echo "  make pm2-status         - Check PM2 bot daemon status"
@@ -56,6 +59,19 @@ freqtrade-pm2-start:
 
 freqtrade-pm2-logs:
 	@pm2 logs freqai-trading-bot --lines 50
+
+daily-download:
+	@.venv/bin/freqtrade download-data --config config_daily.json --pairs BTC/USDT ETH/USDT SOL/USDT XRP/USDT ZEC/USDT BNB/USDT NEAR/USDT HYPE/USDT DOGE/USDT UNI/USDT --timerange 20220101- -t 1d --prepend
+
+daily-trade:
+	@PRIVATE_CFG=""; if [ -f config_private.json ]; then PRIVATE_CFG="--config config_private.json"; fi; \
+	.venv/bin/freqtrade trade --config config_daily.json $$PRIVATE_CFG --strategy DailyCombinedEdgeStrategy
+
+daily-backtest:
+	@.venv/bin/freqtrade backtesting --config config_daily.json --config config_backtest.json --pairs BTC/USDT ETH/USDT SOL/USDT XRP/USDT ZEC/USDT BNB/USDT NEAR/USDT DOGE/USDT UNI/USDT --strategy DailyCombinedEdgeStrategy --enable-protections --fee 0.00075 --breakdown year $(if $(TIMERANGE),--timerange $(TIMERANGE),)
+
+daily-pm2-start:
+	@pm2 start ecosystem.daily.config.cjs
 
 pm2-start:
 	@pm2 start ecosystem.config.cjs

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://schema.freqtrade.io/schema.json",
+  "max_open_trades": 3,
+  "stake_currency": "USDT",
+  "stake_amount": 500,
+  "tradable_balance_ratio": 0.99,
+  "fiat_display_currency": "USD",
+  "dry_run": true,
+  "dry_run_wallet": 10000,
+  "cancel_open_orders_on_exit": true,
+  "timeframe": "1d",
+  "trailing_stop": false,
+  "use_custom_stoploss": false,
+  "unfilledtimeout": {
+    "entry": 60,
+    "exit": 60
+  },
+  "exchange": {
+    "name": "binance",
+    "key": "",
+    "secret": "",
+    "ccxt_config": {
+      "enableRateLimit": true
+    },
+    "ccxt_async_config": {
+      "enableRateLimit": true
+    },
+    "pair_whitelist": [".*/USDT"],
+    "pair_blacklist": [
+      "(USDC|BUSD|FDUSD|TUSD|USDP|DAI|EUR|GBP|USD1|USDE|USDD|PYUSD|AEUR|USTC)/.*",
+      ".*(DOWN|UP|BEAR|BULL)/.*"
+    ]
+  },
+  "entry_pricing": {
+    "price_side": "same",
+    "use_order_book": true,
+    "order_book_top": 1,
+    "price_last_balance": 0.0,
+    "check_depth_of_market": {
+      "enabled": false,
+      "bids_to_ask_delta": 1
+    }
+  },
+  "exit_pricing": {
+    "price_side": "other",
+    "use_order_book": true,
+    "order_book_top": 1
+  },
+  "pairlists": [
+    {
+      "method": "VolumePairList",
+      "number_assets": 10,
+      "sort_key": "quoteVolume",
+      "min_value": 0,
+      "refresh_period": 1800
+    },
+    {
+      "method": "AgeFilter",
+      "min_days_listed": 110
+    },
+    {
+      "method": "VolatilityFilter",
+      "min_volatility": 0.02,
+      "max_volatility": 0.75,
+      "lookback_days": 3
+    }
+  ],
+  "bot_name": "agent-flow-daily",
+  "initial_state": "running",
+  "internals": {
+    "process_throttle_secs": 30
+  }
+}
