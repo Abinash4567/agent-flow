@@ -525,6 +525,33 @@ This document serves as the single source of truth for tracking every architectu
 
 ---
 
+### [Step 024] 90-Day Bear-Market Backtest & FreqAI Strategy Redesign (v3)
+
+- **Timestamp:** 2026-12-19T21:28:00+05:30
+- **Category:** Quantitative Research / Strategy Optimization / Risk Protection
+- **Action:**
+  - Downloaded 140 days of Binance Spot `1h` candles (`2026-08-01` → `2026-12-19` UTC) for all 10 universe pairs (`3,375` bars each; `HYPE/USDT` from listing `2026-09-24`, `2,068` bars).
+  - Benchmarked **90-day baseline v1** (`2026-09-20` → `2026-12-19`, real `0.075%` BNB fee) during a severe `-42.24%` avg crash across all 10 coins (`BTC -41.84%`, `SOL -45.50%`, `ZEC -54.74%`):
+    - **v1 Result:** `785` trades, `23.4%` win rate, **`-28.06%` (`-2,806.23 USDT`)**, `29.10%` max drawdown, Sharpe `-12.42`, max consec. losses `35`.
+    - **Root Cause:** Out-of-sample LightGBM correlation was `+0.0076` (noise, `pred std = 2.680%`) due to non-stationary raw dollar features (`%-ema_13`, `%-atr_14`, `%-macd`), unregularized trees on 532 rows, no macro trend filter, and tight `2× ATR` stops whipping out `565` trades (`11%` win) + `78` instant `5m` stop-outs.
+  - Upgraded [`config_freqai.json`](file:///home/abinash/Desktop/agent-flow/config_freqai.json) (`identifier: "combined-edge-ai-v2"`, `train_period_days: 45`, `label_period_candles: 12`, regularized shallow LightGBM: `max_depth: 4`, `num_leaves: 10`, `min_child_samples: 40`, L1/L2, subsampling).
+  - Upgraded [`user_data/strategies/FreqaiCombinedEdgeStrategy.py`](file:///home/abinash/Desktop/agent-flow/user_data/strategies/FreqaiCombinedEdgeStrategy.py):
+    - Replaced raw dollar features with 100% stationary ratios/oscillators (`%-ema_spread`, `%-dist_ema_*`, `%-atr_pct`, `%-bb_width`, `%-bb_pct`, `%-rsi_14`, `%-macd*_pct`, `%-ret_{4,12,24}h`, `%-vol_ratio`).
+    - Added Spot long-only macro trend filter (`close > ema_50`, `ema_50 > ema_200`, `ema_13 > ema_18`, `RSI < 72`, active volume).
+    - Replaced tight immediate trailing stop with profit-aware `3× ATR` trailing stop (holds `-4.5%` stop until `+2%` peak gain, then trails `Peak - 3×ATR` with `+0.2%` breakeven fee buffer).
+    - **v2 Result:** `61` trades, `36.1%` win rate, **`-4.12%` (`-411.96 USDT`)**, `4.29%` max drawdown, Sharpe `-6.02`, model corr doubled (`+0.0168`), `pred std` cut from `2.68%` → `1.04%`.
+    - Calibration showed monotonic net 12h return improvement (`no ML: -0.584%`, `>0.4%: -0.103%`, `>0.8%: -0.011%`, `>1.2%: +0.172%`, `>1.5%: +0.395%`).
+  - Finalized **v3** (`entry_roi_threshold: 0.015`, `exit_roi_threshold: -0.010`, built-in `CooldownPeriod` 6h + `StoplossGuard` 2 losses / 24h) and updated [`Makefile`](file:///home/abinash/Desktop/agent-flow/Makefile) (`freqtrade-backtest` includes `--enable-protections --fee 0.00075`).
+    - **v3 Result (90d):** **`19` trades**, **`52.6%` win rate**, **`-1.02%` (`-101.69 USDT`)**, **`1.19%` max drawdown**, max consec. losses **`4`**, Sharpe **`-3.06`** (Sep `+12.14 USDT` PF `1.75`, Oct `-97.90 USDT`, Nov `1` trade, Dec `0` trades).
+- **Files Modified / Created:**
+  - [`/home/abinash/Desktop/agent-flow/config_freqai.json`](file:///home/abinash/Desktop/agent-flow/config_freqai.json)
+  - [`/home/abinash/Desktop/agent-flow/user_data/strategies/FreqaiCombinedEdgeStrategy.py`](file:///home/abinash/Desktop/agent-flow/user_data/strategies/FreqaiCombinedEdgeStrategy.py)
+  - [`/home/abinash/Desktop/agent-flow/Makefile`](file:///home/abinash/Desktop/agent-flow/Makefile)
+  - [`/home/abinash/Desktop/agent-flow/TRACKING.md`](file:///home/abinash/Desktop/agent-flow/TRACKING.md)
+- **Status:** Completed
+
+---
+
 ## 3. Active Decisions & Next Steps
 
 | Item                          | Description                                                                             | Status      |
@@ -545,4 +572,5 @@ This document serves as the single source of truth for tracking every architectu
 | **Freqtrade & FreqAI Agent**  | Adaptive LightGBM regressor continuously retraining on EMA 13/18, ATR & FinBERT scores. | Completed   |
 | **Multi-Asset Universe**      | Top 10 quoteVolume dynamic scanning with Age and Volatility filters verified.           | Completed   |
 | **Option A Pre-Live Prep**    | Standalone sentiment TTL cache, ROI time-stop fix, `config_private.example.json` & PM2. | Completed   |
-| **Next Step Options**         | OVHcloud VPS provisioning, bind static IPv4, longer backtest & dry-run before live.     | Pending VPS |
+| **Option A Strategy v3**      | 90d tuned: `-1.02%` / `1.19%` DD (vs `-28.06%` v1 & `-42.24%` market avg crash).        | Completed   |
+| **Next Step Options**         | OVHcloud VPS setup + bull/sideways validation + live `dry_run: true` forward test.      | Pending VPS |

@@ -49,7 +49,7 @@ freqtrade-trade:
 	.venv/bin/freqtrade trade --config config_freqai.json $$PRIVATE_CFG --strategy FreqaiCombinedEdgeStrategy --freqaimodel LightGBMRegressor
 
 freqtrade-backtest:
-	@.venv/bin/freqtrade backtesting --config config_freqai.json --config config_backtest.json --strategy FreqaiCombinedEdgeStrategy --freqaimodel LightGBMRegressor $(if $(TIMERANGE),--timerange $(TIMERANGE),)
+	@.venv/bin/freqtrade backtesting --config config_freqai.json --config config_backtest.json --strategy FreqaiCombinedEdgeStrategy --freqaimodel LightGBMRegressor --enable-protections --fee 0.00075 $(if $(TIMERANGE),--timerange $(TIMERANGE),)
 
 freqtrade-pm2-start:
 	@pm2 start ecosystem.freqai.config.cjs

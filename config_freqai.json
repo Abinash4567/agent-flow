@@ -68,15 +68,15 @@
   "freqai": {
     "enabled": true,
     "purge_old_models": 4,
-    "train_period_days": 30,
+    "train_period_days": 45,
     "backtest_period_days": 7,
     "save_backtest_models": false,
     "live_retrain_hours": 4,
-    "identifier": "combined-edge-ai",
+    "identifier": "combined-edge-ai-v2",
     "feature_parameters": {
       "include_timeframes": ["1h"],
       "include_corr_pairlist": [],
-      "label_period_candles": 10,
+      "label_period_candles": 12,
       "include_shifted_candles": 1,
       "DI_threshold": 0.9,
       "weight_factor": 0.9,
@@ -89,8 +89,16 @@
       "random_state": 42
     },
     "model_training_parameters": {
-      "n_estimators": 100,
-      "learning_rate": 0.05
+      "n_estimators": 60,
+      "learning_rate": 0.03,
+      "max_depth": 4,
+      "num_leaves": 10,
+      "min_child_samples": 40,
+      "subsample": 0.8,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8,
+      "reg_alpha": 1.0,
+      "reg_lambda": 5.0
     }
   },
   "bot_name": "agent-flow-freqai",
